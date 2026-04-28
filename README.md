@@ -1,49 +1,127 @@
 # VirtualSMS API Documentation
 
-Official API documentation for [VirtualSMS](https://virtualsms.io) — SMS verification for developers.
+Official API documentation for [VirtualSMS](https://virtualsms.io) — SMS verification with real physical SIM cards across 145+ countries and 700+ services.
 
-## 📖 Interactive Docs
+## Interactive Docs
 
-**[virtualsms.io/api](https://virtualsms.io/api)** — Full OpenAPI spec with interactive explorer
+**[virtualsms.io/docs](https://virtualsms.io/docs)** — Full reference with code examples (Python, Node.js, cURL)
 
-## Endpoints
-
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| `GET` | `/api/v1/services` | List all available services |
-| `GET` | `/api/v1/services/{service}/countries` | Countries for a service |
-| `GET` | `/api/v1/public/numbers` | Free shared numbers |
-| `POST` | `/api/v1/activations` | Purchase an activation |
-| `GET` | `/api/v1/activations/{id}/sms` | Check for received SMS |
-| `POST` | `/api/v1/rentals` | Rent a number long-term |
+**[virtualsms.io/api](https://virtualsms.io/api)** — OpenAPI explorer
 
 ## Authentication
 
-All authenticated endpoints require a Bearer token:
+All authenticated endpoints require an API key passed as a header:
 
 ```
-Authorization: Bearer YOUR_API_KEY
+X-API-Key: vms_your_api_key_here
 ```
 
-Get your API key at [virtualsms.io/settings](https://virtualsms.io/settings)
+Get your API key at [virtualsms.io/settings?tab=api](https://virtualsms.io/settings?tab=api).
+
+For sms-activate / DaisySMS compatibility, the API key may also be passed as a query parameter:
+
+```
+?api_key=vms_your_api_key_here
+```
+
+> **Heads up (2026-04-29):** Earlier versions of this README documented `Authorization: Bearer` — that header is accepted by the legacy `/api/v1/orders` surface only. The modern `/api/v1/customer/*` endpoints (recommended for all new integrations) require `X-API-Key`. Standardize on `X-API-Key` for new code.
+
+## Base URL
+
+```
+https://virtualsms.io/api/v1
+```
+
+## Endpoints
+
+### Public (no auth)
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| `GET` | `/api/v1/price?service={code}&country={iso}` | Price for a specific service/country combo |
+
+### Customer (X-API-Key required)
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| `GET` | `/api/v1/customer/services` | List all available services |
+| `GET` | `/api/v1/customer/countries` | List available countries (filterable by `?service=`) |
+| `GET` | `/api/v1/customer/balance` | Current account balance in USD |
+| `GET` | `/api/v1/customer/profile` | Account profile (email, totals, API key count) |
+| `GET` | `/api/v1/customer/transactions` | Paginated transaction history |
+| `POST` | `/api/v1/customer/purchase` | Purchase a number (`{service, country}`) |
+| `GET` | `/api/v1/customer/order/{id}` | Order status + received SMS |
+| `POST` | `/api/v1/customer/swap/{id}` | Get a replacement number for an active order |
+| `POST` | `/api/v1/customer/cancel/{id}` | Cancel and refund a pending order |
+
+### Legacy (sms-activate compatible)
+
+For drop-in replacement of DaisySMS / sms-activate clients:
+
+```
+https://virtualsms.io/stubs/handler_api.php?api_key=KEY&action=getNumber&service=tg&country=16
+```
+
+Supported actions: `getNumber`, `getStatus`, `setStatus`, `getBalance`, `getServices`, `getCountries`, `getPrices`. See [docs](https://virtualsms.io/docs/api-reference/legacy) for full reference.
+
+## Quick Example
+
+```bash
+# Check balance
+curl -H "X-API-Key: vms_your_key" \
+  https://virtualsms.io/api/v1/customer/balance
+# -> {"success": true, "balance": 25.50}
+
+# Buy a Telegram number in the UK
+curl -X POST \
+  -H "X-API-Key: vms_your_key" \
+  -H "Content-Type: application/json" \
+  -d '{"service":"tg","country":"GB"}' \
+  https://virtualsms.io/api/v1/customer/purchase
+# -> {"success": true, "order_id": "...", "phone_number": "+44...", "price": 0.50, ...}
+
+# Poll for SMS (every 3-5s) or use WebSocket wss://virtualsms.io/ws/orders
+curl -H "X-API-Key: vms_your_key" \
+  https://virtualsms.io/api/v1/customer/order/ORDER_ID
+# -> {"success": true, "status": "completed", "messages": [{"sender":"Telegram","content":"...","received_at":"..."}]}
+```
+
+## Cancel / swap policy
+
+Orders can be cancelled or swapped after a 2-minute hold period from the time of purchase. Cancellation requests inside that window return `425 Too Early` with the seconds remaining.
+
+## Rate limits
+
+- 60 req/min per API key on `/api/v1/customer/*`
+- 10 req/min per API key on certain bot/programmatic endpoints
+- `429 Too Many Requests` returned when exceeded
+
+## SDKs and Integrations
+
+- **MCP Server (AI agents):** [github.com/virtualsms-io/mcp-server](https://github.com/virtualsms-io/mcp-server) — Claude, Cursor, Codex, Windsurf
+- **PHP SDK:** [github.com/virtualsms-io/virtualsms-php-sdk](https://github.com/virtualsms-io/virtualsms-php-sdk)
+- **Code examples:** [github.com/virtualsms-io/examples](https://github.com/virtualsms-io/examples) — Python, Node.js, cURL
 
 ## Features
 
-- 🔒 **Real SIM cards** — Not VoIP or virtual numbers
-- 🌍 **145+ countries** — EU SIM cards + global coverage
-- ⚡ **Instant delivery** — Codes in seconds
-- 💰 **Pay per use** — No subscriptions, deposit and use
-- 🔌 **Simple REST API** — JSON in, JSON out
-
-## Examples
-
-See [examples repo](https://github.com/virtualsms-io/examples) for Python, Node.js, and cURL samples.
+- **Real SIM cards** — physical hardware modems on European/US carriers, not VoIP
+- **145+ countries** supported, 60+ typically in live stock
+- **700+ services** (WhatsApp, Telegram, Google, Instagram, banking, gaming, marketplaces)
+- **Pay per use** — $2 minimum top-up, no subscription
+- **Crypto + card** payments (USDT, BTC, ETH, BNB, LTC via NOWPayments)
+- **Real-time SMS** via WebSocket: `wss://virtualsms.io/ws/orders`
+- **Webhooks** available on request
 
 ## Links
 
-- 🌐 [virtualsms.io](https://virtualsms.io)
-- 💻 [Code Examples](https://github.com/virtualsms-io/examples)
-- 📝 [Blog](https://virtualsms.io/blog)
+- [virtualsms.io](https://virtualsms.io) — site
+- [virtualsms.io/docs](https://virtualsms.io/docs) — full docs
+- [virtualsms.io/blog](https://virtualsms.io/blog) — guides and updates
+- [virtualsms.io/services](https://virtualsms.io/services) — service catalog
+
+## Changelog
+
+**2026-04-29** — Corrected auth header (`X-API-Key`, not `Bearer`), updated endpoint list to match canonical client (`/customer/*`), removed dead endpoint (`/activations` 404s on live), added `/price`, `/profile`, `/transactions`, `/swap` to public listing.
 
 ## License
 
