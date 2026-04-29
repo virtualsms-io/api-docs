@@ -54,6 +54,20 @@ https://virtualsms.io/api/v1
 | `POST` | `/api/v1/customer/swap/{id}` | Get a replacement number for an active order |
 | `POST` | `/api/v1/customer/cancel/{id}` | Cancel and refund a pending order |
 
+### Webhooks (X-API-Key required)
+
+Subscribe an HTTPS endpoint to receive real-time events. See [Webhooks reference](./webhooks.md) for full payload shapes, signature verification, and retry policy.
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| `GET` | `/api/v1/customer/webhooks` | List your webhook subscriptions |
+| `POST` | `/api/v1/customer/webhooks` | Create a subscription (returns secret once) |
+| `GET` | `/api/v1/customer/webhooks/{id}` | Fetch one subscription |
+| `PATCH` | `/api/v1/customer/webhooks/{id}` | Update url / events / threshold / active / paused |
+| `DELETE` | `/api/v1/customer/webhooks/{id}` | Delete a subscription |
+| `POST` | `/api/v1/customer/webhooks/{id}/test` | Fire a synthetic test event |
+| `GET` | `/api/v1/customer/webhooks/{id}/deliveries` | List recent deliveries (last 100) |
+
 ### Legacy (sms-activate compatible)
 
 For drop-in replacement of DaisySMS / sms-activate clients:
@@ -110,7 +124,7 @@ Orders can be cancelled or swapped after a 2-minute hold period from the time of
 - **Pay per use** — $2 minimum top-up, no subscription
 - **Crypto + card** payments (USDT, BTC, ETH, BNB, LTC via NOWPayments)
 - **Real-time SMS** via WebSocket: `wss://virtualsms.io/ws/orders`
-- **Webhooks** available on request
+- **Outbound webhooks** for `sms.received`, `order.cancelled`, `order.expired`, `order.swapped`, `balance.low` — HMAC-SHA256 signed, 5-attempt exponential retry, configurable from your dashboard or `/api/v1/customer/webhooks` API. See [webhooks.md](./webhooks.md).
 
 ## Links
 
@@ -120,6 +134,8 @@ Orders can be cancelled or swapped after a 2-minute hold period from the time of
 - [virtualsms.io/services](https://virtualsms.io/services) — service catalog
 
 ## Changelog
+
+**2026-04-29** — Documented `/api/v1/customer/webhooks` (5-event canonical set, HMAC signing, retry policy). New `webhooks.md` reference. Surface in README + Features list.
 
 **2026-04-29** — Corrected auth header (`X-API-Key`, not `Bearer`), updated endpoint list to match canonical client (`/customer/*`), removed dead endpoint (`/activations` 404s on live), added `/price`, `/profile`, `/transactions`, `/swap` to public listing.
 
