@@ -1,6 +1,6 @@
 # VirtualSMS API Documentation
 
-Official API documentation for [VirtualSMS](https://virtualsms.io) — SMS verification with real physical SIM cards across 145+ countries and 700+ services.
+Official API documentation for [VirtualSMS](https://virtualsms.io) — SMS verification with real physical SIM cards across 145+ countries and 2500+ services.
 
 ## Interactive Docs
 
@@ -106,7 +106,7 @@ Orders can be cancelled or swapped after a 2-minute hold period from the time of
 
 - **Real SIM cards** — physical hardware modems on European/US carriers, not VoIP
 - **145+ countries** supported, 60+ typically in live stock
-- **700+ services** (WhatsApp, Telegram, Google, Instagram, banking, gaming, marketplaces)
+- **2500+ services** (WhatsApp, Telegram, Google, Instagram, banking, gaming, marketplaces)
 - **Pay per use** — $2 minimum top-up, no subscription
 - **Crypto + card** payments (USDT, BTC, ETH, BNB, LTC via NOWPayments)
 - **Real-time SMS** via WebSocket: `wss://virtualsms.io/ws/orders`
