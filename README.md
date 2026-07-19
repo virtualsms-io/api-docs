@@ -1,12 +1,12 @@
 # VirtualSMS API Documentation
 
-Official API documentation for [VirtualSMS](https://virtualsms.io) — SMS verification with real physical SIM cards across 145+ countries and 2500+ services.
+Official API documentation for [VirtualSMS](https://virtualsms.io): SMS verification with real physical SIM cards across 145+ countries and 2500+ services.
 
 ## Interactive Docs
 
-**[virtualsms.io/docs](https://virtualsms.io/docs)** — Full reference with code examples (Python, Node.js, cURL)
+**[virtualsms.io/docs](https://virtualsms.io/docs)**: Full reference with code examples (Python, Node.js, cURL)
 
-**[virtualsms.io/api](https://virtualsms.io/api)** — OpenAPI explorer
+**[virtualsms.io/api](https://virtualsms.io/api)**: OpenAPI explorer
 
 ## Authentication
 
@@ -24,7 +24,7 @@ For sms-activate / DaisySMS compatibility, the API key may also be passed as a q
 ?api_key=vms_your_api_key_here
 ```
 
-> **Heads up (2026-04-29):** Earlier versions of this README documented `Authorization: Bearer` — that header is accepted by the legacy `/api/v1/orders` surface only. The modern `/api/v1/customer/*` endpoints (recommended for all new integrations) require `X-API-Key`. Standardize on `X-API-Key` for new code.
+> **Heads up (2026-04-29):** Earlier versions of this README documented `Authorization: Bearer`. That header is accepted by the legacy `/api/v1/orders` surface only. The modern `/api/v1/customer/*` endpoints (recommended for all new integrations) require `X-API-Key`. Standardize on `X-API-Key` for new code.
 
 ## Base URL
 
@@ -112,32 +112,32 @@ Orders can be cancelled or swapped after a 2-minute hold period from the time of
 
 ## SDKs and Integrations
 
-- **MCP Server (AI agents):** [github.com/virtualsms-io/mcp-server](https://github.com/virtualsms-io/mcp-server) — Claude, Cursor, Codex, Windsurf
+- **MCP Server (AI agents):** [github.com/virtualsms-io/mcp-server](https://github.com/virtualsms-io/mcp-server) (Claude, Cursor, Codex, Windsurf)
 - **PHP SDK:** [github.com/virtualsms-io/virtualsms-php-sdk](https://github.com/virtualsms-io/virtualsms-php-sdk)
-- **Code examples:** [github.com/virtualsms-io/examples](https://github.com/virtualsms-io/examples) — Python, Node.js, cURL
+- **Code examples:** [github.com/virtualsms-io/examples](https://github.com/virtualsms-io/examples) (Python, Node.js, cURL)
 
 ## Features
 
-- **Real SIM cards** — physical hardware modems on European/US carriers, not VoIP
+- **Real SIM cards**: real physical SIM cards on major carriers, not VoIP
 - **145+ countries** supported, 60+ typically in live stock
 - **2500+ services** (WhatsApp, Telegram, Google, Instagram, banking, gaming, marketplaces)
-- **Pay per use** — $2 minimum top-up, no subscription
+- **Pay per use**: $2 minimum top-up, no subscription
 - **Crypto + card** payments (USDT, BTC, ETH, BNB, LTC via NOWPayments)
 - **Real-time SMS** via WebSocket: `wss://virtualsms.io/ws/orders`
-- **Outbound webhooks** for `sms.received`, `order.cancelled`, `order.expired`, `order.swapped`, `balance.low` — HMAC-SHA256 signed, 5-attempt exponential retry, configurable from your dashboard or `/api/v1/customer/webhooks` API. See [webhooks.md](./webhooks.md).
+- **Outbound webhooks** for `sms.received`, `order.cancelled`, `order.expired`, `order.swapped`, `balance.low`. HMAC-SHA256 signed, 5-attempt exponential retry, configurable from your dashboard or `/api/v1/customer/webhooks` API. See [webhooks.md](./webhooks.md).
 
 ## Links
 
-- [virtualsms.io](https://virtualsms.io) — site
-- [virtualsms.io/docs](https://virtualsms.io/docs) — full docs
-- [virtualsms.io/blog](https://virtualsms.io/blog) — guides and updates
-- [virtualsms.io/services](https://virtualsms.io/services) — service catalog
+- [virtualsms.io](https://virtualsms.io): site
+- [virtualsms.io/docs](https://virtualsms.io/docs): full docs
+- [virtualsms.io/blog](https://virtualsms.io/blog): guides and updates
+- [virtualsms.io/services](https://virtualsms.io/services): service catalog
 
 ## Changelog
 
-**2026-04-29** — Documented `/api/v1/customer/webhooks` (5-event canonical set, HMAC signing, retry policy). New `webhooks.md` reference. Surface in README + Features list.
+**2026-04-29**: Documented `/api/v1/customer/webhooks` (5-event canonical set, HMAC signing, retry policy). New `webhooks.md` reference. Surface in README + Features list.
 
-**2026-04-29** — Corrected auth header (`X-API-Key`, not `Bearer`), updated endpoint list to match canonical client (`/customer/*`), removed dead endpoint (`/activations` 404s on live), added `/price`, `/profile`, `/transactions`, `/swap` to public listing.
+**2026-04-29**: Corrected auth header (`X-API-Key`, not `Bearer`), updated endpoint list to match canonical client (`/customer/*`), removed dead endpoint (`/activations` 404s on live), added `/price`, `/profile`, `/transactions`, `/swap` to public listing.
 
 ## License
 

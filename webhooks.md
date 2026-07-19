@@ -1,6 +1,6 @@
 # VirtualSMS Webhooks
 
-Real-time event delivery for SMS arrivals, order lifecycle, and balance alerts. Configure once, get instant pushes to any HTTPS URL — including Pipedream, Zapier, n8n, or your own backend.
+Real-time event delivery for SMS arrivals, order lifecycle, and balance alerts. Configure once, get instant pushes to any HTTPS URL, including Pipedream, Zapier, n8n, or your own backend.
 
 > Status: **available 2026-04-29**. Available across 145+ countries and 2500+ services on the `/api/v1/customer/webhooks` API and the in-app Settings → Webhooks tab.
 
@@ -12,7 +12,7 @@ Polling `/api/v1/customer/order/{id}` works, but webhooks are faster and cheaper
 - **No idle requests.** Stop polling. Receive events only when something happens.
 - **Cancel / expire / balance hooks.** Trigger auto-topup or cleanup workflows that polling can't see efficiently.
 
-## Event types (v1 — 5 events)
+## Event types (v1, 5 events)
 
 | Event | Fires when | Common use |
 |---|---|---|
@@ -38,7 +38,7 @@ Every event uses the same outer shape:
 }
 ```
 
-`id` is a 26-character ULID with the `evt_` prefix — time-sortable, globally unique. Use it as an idempotency key (we may retry; you should de-dupe by `id`).
+`id` is a 26-character ULID with the `evt_` prefix: time-sortable, globally unique. Use it as an idempotency key (we may retry; you should de-dupe by `id`).
 
 ### `sms.received` payload
 
@@ -210,7 +210,7 @@ Response:
 }
 ```
 
-> **The `secret` is returned only on this initial create call.** Save it — subsequent GETs will not include it. You'll need this exact value to verify HMACs on every incoming request. If you lose it, delete and re-create the webhook (rotate-secret will be added in a future revision).
+> **The `secret` is returned only on this initial create call.** Save it. Subsequent GETs will not include it. You'll need this exact value to verify HMACs on every incoming request. If you lose it, delete and re-create the webhook (rotate-secret will be added in a future revision).
 
 ## Subscribing to `balance.low`
 
@@ -238,7 +238,7 @@ curl -X POST https://virtualsms.io/api/v1/customer/webhooks/<id>/test \
   -H "X-API-Key: vms_your_key"
 ```
 
-The dispatcher queues a synthetic event whose payload includes `data.test: true`. The signature, headers, and retry policy are identical to a real event — your code path should be exercised end-to-end. Ignore `data.test === true` events in production.
+The dispatcher queues a synthetic event whose payload includes `data.test: true`. The signature, headers, and retry policy are identical to a real event. Your code path should be exercised end-to-end. Ignore `data.test === true` events in production.
 
 ## Delivery log
 
@@ -262,10 +262,10 @@ Returns up to the last 100 deliveries. Each row carries `event_id`, `attempt`, `
 
 ## Troubleshooting
 
-- **"Endpoint paused" after a deploy gone wrong** — happens after 20 consecutive failures. Un-pause via PATCH `{"paused": false}` or the dashboard. The failure counter resets to zero on un-pause.
-- **Signature verification fails** — make sure you're hashing the **raw bytes** of the request body, not a re-serialized JSON. Express users: use `express.raw({type: 'application/json'})` for the webhook route, then parse after verifying.
-- **Hitting timeout** — your endpoint must respond within 5 seconds. Acknowledge with `200` first, then queue async work.
-- **Duplicate events** — we may retry. De-dupe by `X-VirtualSMS-Delivery` or envelope `id`.
+- **"Endpoint paused" after a deploy gone wrong**: happens after 20 consecutive failures. Un-pause via PATCH `{"paused": false}` or the dashboard. The failure counter resets to zero on un-pause.
+- **Signature verification fails**: make sure you're hashing the **raw bytes** of the request body, not a re-serialized JSON. Express users: use `express.raw({type: 'application/json'})` for the webhook route, then parse after verifying.
+- **Hitting timeout**: your endpoint must respond within 5 seconds. Acknowledge with `200` first, then queue async work.
+- **Duplicate events**: we may retry. De-dupe by `X-VirtualSMS-Delivery` or envelope `id`.
 
 ## Limits
 
@@ -276,4 +276,4 @@ Returns up to the last 100 deliveries. Each row carries `event_id`, `attempt`, `
 
 ## Changelog
 
-**2026-04-29** — Initial release. 5 canonical events, HMAC-SHA256 signing, 5-attempt exponential backoff, auto-pause at 20 failures.
+**2026-04-29**: Initial release. 5 canonical events, HMAC-SHA256 signing, 5-attempt exponential backoff, auto-pause at 20 failures.
